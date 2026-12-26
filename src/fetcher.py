@@ -37,8 +37,8 @@ def _parse_published(entry) -> datetime | None:
 
 def _strip_html(text: str) -> str:
     """RSS summaries often contain HTML tags. Strip them."""
-    text = re.sub(r"<[^>]+>", " ", text or "")
-    return re.sub(r"\s+", " ", html.unescape(html.unescape(text))).strip()
+    text = html.unescape(html.unescape(text or ""))
+    return re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", text))).strip()
 
 
 def _stable_id(url: str) -> str:
