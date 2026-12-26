@@ -22,12 +22,9 @@ DEFAULT_FEEDS: List[dict] = [
     {"name": "Crunchbase News", "url": "https://news.crunchbase.com/feed/", "category": "deal"},
     {"name": "Sifted", "url": "https://sifted.eu/feed", "category": "deal"},
     {"name": "VentureBeat Funding", "url": "https://venturebeat.com/category/venture/feed/", "category": "deal"},
-    {"name": "FinSMEs", "url": "https://www.finsmes.com/feed", "category": "deal"},
-    {"name": "Tech Funding News", "url": "https://techfundingnews.com/feed/", "category": "deal"},
     # ── Markets / macro ──
     {"name": "CNBC Top News", "url": "https://search.cnbc.com/rs/search/combinedcms/view.xml?partnerId=wrss01&id=100003114", "category": "market"},
     {"name": "MarketWatch Top Stories", "url": "https://feeds.content.dowjones.io/public/rss/mw_topstories", "category": "market"},
-    {"name": "Yahoo Finance", "url": "https://finance.yahoo.com/news/rssindex", "category": "market"},
 ]
 
 
