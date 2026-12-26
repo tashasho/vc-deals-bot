@@ -5,6 +5,8 @@ We use feedparser because RSS is messy: TechCrunch is RSS 2.0, Axios is Atom,
 some publish dates as RFC 822, some as ISO 8601, etc. feedparser normalizes it.
 """
 
+import hashlib
+import html
 import logging
 import re
 import time
@@ -35,11 +37,13 @@ def _parse_published(entry) -> datetime | None:
 
 def _strip_html(text: str) -> str:
     """RSS summaries often contain HTML tags. Strip them."""
-    return re.sub(r"<[^>]+>", "", text or "").strip()
+    text = re.sub(r"<[^>]+>", " ", text or "")
+    return re.sub(r"\s+", " ", html.unescape(html.unescape(text))).strip()
 
 
 def _stable_id(url: str) -> str:
-    return f"feed-{abs(hash(url))}"
+    # hashlib, not hash(): Python's hash() is randomised per run, so dedup never matched.
+    return "feed-" + hashlib.sha1(url.strip().encode()).hexdigest()[:16]
 
 
 def fetch_feed(feed: dict, lookback_hours: int) -> List[DealItem]:
@@ -84,7 +88,7 @@ def fetch_feed(feed: dict, lookback_hours: int) -> List[DealItem]:
                 id=_stable_id(url),
                 source=feed["name"],
                 category=feed["category"],
-                title=title,
+                title=_strip_html(title),
                 url=url,
                 published=published,
                 description=_strip_html(raw_desc)[:1200],

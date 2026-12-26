@@ -22,17 +22,19 @@ DEFAULT_FEEDS: List[dict] = [
     {"name": "Crunchbase News", "url": "https://news.crunchbase.com/feed/", "category": "deal"},
     {"name": "Sifted", "url": "https://sifted.eu/feed", "category": "deal"},
     {"name": "VentureBeat Funding", "url": "https://venturebeat.com/category/venture/feed/", "category": "deal"},
+    {"name": "FinSMEs", "url": "https://www.finsmes.com/feed", "category": "deal"},
+    {"name": "Tech Funding News", "url": "https://techfundingnews.com/feed/", "category": "deal"},
     # ── Markets / macro ──
     {"name": "CNBC Top News", "url": "https://search.cnbc.com/rs/search/combinedcms/view.xml?partnerId=wrss01&id=100003114", "category": "market"},
-    {"name": "Reuters Markets", "url": "https://www.reutersagency.com/feed/?best-topics=markets&post_type=best", "category": "market"},
-    {"name": "Axios Business", "url": "https://api.axios.com/feed/business", "category": "market"},
+    {"name": "MarketWatch Top Stories", "url": "https://feeds.content.dowjones.io/public/rss/mw_topstories", "category": "market"},
+    {"name": "Yahoo Finance", "url": "https://finance.yahoo.com/news/rssindex", "category": "market"},
 ]
 
 
 @dataclass
 class Config:
     # ── LLM (OpenRouter) ──
-    openrouter_api_key: str = field(default_factory=lambda: os.getenv("OPENROUTER_API_KEY", ""))
+    openrouter_api_key: str = field(default_factory=lambda: os.getenv("LLM_API_KEY") or os.getenv("OPENROUTER_API_KEY", ""))
     model: str = field(default_factory=lambda: os.getenv("OPENROUTER_MODEL", "openai/gpt-4o-mini"))
 
     # ── Slack delivery ──

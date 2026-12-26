@@ -12,6 +12,8 @@ For each item we want:
 """
 
 import json
+import os
+import time
 import logging
 import re
 from concurrent.futures import ThreadPoolExecutor, as_completed
@@ -78,7 +80,8 @@ def _enrich(item: DealItem, client: OpenAI, model: str) -> DealItem:
     raw = ""
     system = DEAL_PROMPT if item.category == "deal" else MARKET_PROMPT
     try:
-        completion = client.chat.completions.create(
+        completion = _create_with_retry(
+            client,
             model=model,
             max_tokens=450,
             messages=[
@@ -101,16 +104,27 @@ def _enrich(item: DealItem, client: OpenAI, model: str) -> DealItem:
         log.warning(f"JSON parse failed for {item.id}: {e} | raw: {raw[:200]}")
         item.summary = item.description or item.title
     except Exception as e:
-        log.warning(f"Summarization failed for {item.id}: {e}")
+        log.error(f"Summarization failed for {item.id}: {e}")
         item.summary = item.description or item.title
 
     return item
 
 
+def _create_with_retry(client: OpenAI, **kwargs):
+    """One retry after a pause on rate limits (GitHub Models allows ~15 requests a minute)."""
+    try:
+        return client.chat.completions.create(**kwargs)
+    except Exception as e:
+        if "429" in str(e) or "rate" in str(e).lower():
+            time.sleep(20)
+            return client.chat.completions.create(**kwargs)
+        raise
+
+
 def _client(config: Config) -> OpenAI:
     return OpenAI(
         api_key=config.openrouter_api_key,
-        base_url="https://openrouter.ai/api/v1",
+        base_url=os.getenv("LLM_BASE_URL") or "https://openrouter.ai/api/v1",
         default_headers={
             "HTTP-Referer": "https://github.com/local/vc-deals-bot",
             "X-Title": "vc-deals-bot",
