@@ -21,6 +21,7 @@ from typing import List
 
 from openai import OpenAI
 
+from . import llm_http
 from .models import DealItem
 from .config import Config
 
@@ -111,14 +112,8 @@ def _enrich(item: DealItem, client: OpenAI, model: str) -> DealItem:
 
 
 def _create_with_retry(client: OpenAI, **kwargs):
-    """One retry after a pause on rate limits (GitHub Models allows ~15 requests a minute)."""
-    try:
-        return client.chat.completions.create(**kwargs)
-    except Exception as e:
-        if "429" in str(e) or "rate" in str(e).lower():
-            time.sleep(20)
-            return client.chat.completions.create(**kwargs)
-        raise
+    """Chat completion over plain HTTP (see llm_http.py); retries once on a rate limit."""
+    return llm_http.completion(title="vc-deals-bot", **kwargs)
 
 
 def _client(config: Config) -> OpenAI:

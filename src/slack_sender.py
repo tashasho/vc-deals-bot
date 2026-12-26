@@ -95,7 +95,7 @@ def build_blocks(deals: List[DealItem], market: List[DealItem], title: str) -> l
     blocks.append(
         {
             "type": "context",
-            "elements": [{"type": "mrkdwn", "text": "Summaries via OpenRouter · _vc-deals-bot_"}],
+            "elements": [{"type": "mrkdwn", "text": "AI summaries · _vc-deals-bot_"}],
         }
     )
     return blocks
